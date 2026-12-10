@@ -14,3 +14,7 @@ fi
 typeset -U path
 path=("$HOME/.local/bin" "$HOME/.elan/bin" $path)
 export PATH
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/ewoolsey/.local/bin:$PATH"

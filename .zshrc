@@ -235,7 +235,7 @@ fi
 if exists fnm
 then
     alias nvm='fnm'
-    eval "$(fnm env --use-on-cd --shell zsh)"
+    eval "$(fnm env --use-on-cd --shell zsh --log-level quiet)"
 fi
 
 alias n='nept'
@@ -283,34 +283,15 @@ alias vim='nvim'
 alias daily='nvim +"ObsidianToday"'
 alias notes='nvim $HOME/notes'
 alias del-targets='find . -type d -name target -prune -exec rm -rf {} \;'
-alias signup-logs="kubectl --namespace signup-sequencer-orb-ethereum logs -f --tail=50 signup-sequencer-orb-ethereum-0 | jq 'select( .level != \"TRACE\" )'"
 alias claude='claude --permission-mode auto'
-
-# Aws
-alias dev-eu-central-2='export AWS_PROFILE=tfh-crypto-dev-admin AWS_REGION=eu-central-2 && tfh eks login --cluster crypto-dev-eu-central-2 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias stage-eu-central-2='export AWS_PROFILE=tfh-crypto-stage-cryptopoweruseraccess AWS_REGION=eu-central-2 && tfh eks login --cluster crypto-stage-eu-central-2 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias prod-eu-central-2='export AWS_PROFILE=tfh-crypto-prod-cryptopoweruseraccess AWS_REGION=eu-central-2 && tfh eks login --cluster crypto-prod-eu-central-2 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias admin-prod-eu-central-2='export AWS_PROFILE=tfh-crypto-prod-breakglassadministratoraccess AWS_REGION=eu-central-2 && tfh eks login --cluster crypto-prod-eu-central-2 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-
-alias dev-us-east-1='export AWS_PROFILE=tfh-crypto-dev-poweruseraccess AWS_REGION=us-east-1 && tfh eks login --cluster crypto-dev-us-east-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias stage-us-east-1='export AWS_PROFILE=tfh-crypto-stage-cryptopoweruseraccess AWS_REGION=us-east-1 && tfh eks login --cluster crypto-v2-stage-us-east-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias prod-us-east-1='export AWS_PROFILE=tfh-crypto-prod-cryptopoweruseraccess AWS_REGION=us-east-1 && tfh eks login --cluster crypto-v2-prod-us-east-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-
-alias dev-ap-northeast-1='export AWS_PROFILE=tfh-crypto-dev-poweruseraccess AWS_REGION=ap-northeast-1 && tfh eks login --cluster crypto-dev-ap-northeast-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias stage-ap-northeast-1='export AWS_PROFILE=tfh-crypto-stage-cryptopoweruseraccess AWS_REGION=ap-northeast-1 && tfh eks login --cluster crypto-stage-ap-northeast-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias prod-ap-northeast-1='export AWS_PROFILE=tfh-crypto-prod-cryptopoweruseraccess AWS_REGION=ap-northeast-1 && tfh eks login --cluster crypto-prod-ap-northeast-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-
-alias world-prod-us-east-1='export AWS_PROFILE=tfh-world-id-protocol-prod-poweruseraccess AWS_REGION=us-east-1 && tfh eks login --cluster world-id-protocol-prod-us-east-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias world-prod-eu-central-1='export AWS_PROFILE=tfh-world-id-protocol-prod-poweruseraccess AWS_REGION=eu-central-1 && tfh eks login --cluster world-id-protocol-prod-eu-central-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias world-prod-ap-southeast-1='export AWS_PROFILE=tfh-world-id-protocol-prod-poweruseraccess AWS_REGION=ap-southeast-1 && tfh eks login --cluster world-id-protocol-prod-ap-southeast-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
-alias world-stage-us-east-1='export AWS_PROFILE=tfh-world-id-protocol-stage-poweruseraccess AWS_REGION=us-east-1 && tfh eks login --cluster world-id-protocol-stage-us-east-1 --profile $AWS_PROFILE --region $AWS_REGION && k9s -A'
 
 alias argo-ui='kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"| base64 -d | pbcopy && kubectl port-forward -n argocd service/argocd-server 8080:http && open http://localhost:8080'
 alias argo-cli='export ARGOCD_OPTS="--port-forward-namespace argocd" && argocd login --port-forward --username admin --password $(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)'
 
-if [[ $OSTYPE == darwin* && ! -S "${SSH_AUTH_SOCK:-}" &&
-      -S "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ]]; then
-    export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+# Load SSH keys (incl. the git signing key) whose passphrases are in the macOS Keychain.
+# Skip the slow (~1.4s) Keychain load when the signing key is already in the agent.
+if [[ $OSTYPE == darwin* ]] && ! ssh-add -L 2>/dev/null | grep -qF "$(git config --global user.signingkey)"; then
+    ssh-add --apple-load-keychain -q 2>/dev/null
 fi
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
@@ -349,6 +330,11 @@ case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
+# pnpm >= 11 puts global bins in $PNPM_HOME/bin; keep it ahead of the old pnpm 8 shims
+case ":$PATH:" in
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
 # pnpm end
 
 if exists direnv; then
@@ -365,3 +351,7 @@ export PATH="$PATH:$HOME/.aztec/bin"
 [[ ! -r "$HOME/.config/op/plugins.sh" ]] || source "$HOME/.config/op/plugins.sh"
 
 export PATH="$HOME/.okc/bin:$PATH"  # okc
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/ewoolsey/.local/bin:$PATH"
