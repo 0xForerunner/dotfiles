@@ -27,6 +27,7 @@ config.animation_fps = 120
 
 config.leader = { key = "a", mods = "CTRL" }
 config.keys = { -- tmux bindings
+	{ key = "w", mods = "CMD", action = wezterm.action({ CloseCurrentTab = { confirm = false } }) },
 	{ key = "Enter", mods = "SHIFT", action = wezterm.action.SendKey({ key = "RightArrow" }) },
 	{
 		key = "-",
@@ -68,7 +69,7 @@ config.keys = { -- tmux bindings
 	{ key = "7", mods = "LEADER", action = wezterm.action({ ActivateTab = 6 }) },
 	{ key = "8", mods = "LEADER", action = wezterm.action({ ActivateTab = 7 }) },
 	{ key = "9", mods = "LEADER", action = wezterm.action({ ActivateTab = 8 }) },
-	{ key = "&", mods = "LEADER|SHIFT", action = wezterm.action({ CloseCurrentTab = { confirm = true } }) },
+	{ key = "&", mods = "LEADER|SHIFT", action = wezterm.action({ CloseCurrentTab = { confirm = false } }) },
 	{ key = "d", mods = "LEADER", action = wezterm.action({ CloseCurrentPane = { confirm = true } }) },
 	{ key = "x", mods = "LEADER", action = wezterm.action({ CloseCurrentPane = { confirm = true } }) },
 }

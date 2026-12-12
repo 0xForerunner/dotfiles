@@ -1,0 +1,3 @@
+# Shut down idle Bazel servers after 5 minutes (default is 3h).
+# Each worktree gets its own server, which holds 2-3 GB while idle.
+startup --max_idle_secs=300
